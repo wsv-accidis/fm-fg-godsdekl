@@ -7,6 +7,5 @@ import androidx.annotation.DrawableRes
  */
 data class Label(
     val klassKod: String,
-    @get:DrawableRes @param:DrawableRes val largeDrawable: Int,
-    @get:DrawableRes @param:DrawableRes val smallDrawable: Int
+    @DrawableRes val drawable: Int
 )

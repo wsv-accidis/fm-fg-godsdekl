@@ -1,7 +1,6 @@
 plugins {
 	alias(libs.plugins.android.application)
 	alias(libs.plugins.kotlin.compose)
-	alias(libs.plugins.kotlin.parcelize)
 	alias(libs.plugins.kotlin.serialization)
 }
 
@@ -19,7 +18,7 @@ android {
 
 
 	androidResources {
-		ignoreAssetsPatterns += listOf("!ADR.json", "!adr-s.json", "!amkat.json")
+		ignoreAssetsPatterns += listOf("!adr-s.json", "!amkat.json")
 		localeFilters += listOf("en", "sv")
 	}
 
@@ -29,7 +28,8 @@ android {
 
 	buildTypes {
 		getByName("release") {
-			isMinifyEnabled = false
+			isMinifyEnabled = true
+			isShrinkResources = true
 			setProguardFiles(
 				listOf(
 					getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -45,13 +45,12 @@ dependencies {
 	implementation(platform(libs.androidx.compose.bom))
 	implementation(libs.androidx.compose.material.icons.extended)
 	implementation(libs.androidx.compose.material3)
-	implementation(libs.androidx.compose.ui.tooling)
-	debugImplementation(libs.androidx.compose.ui.tooling.preview)
+	debugImplementation(libs.androidx.compose.ui.tooling)
+	implementation(libs.androidx.compose.ui.tooling.preview)
 	implementation(libs.androidx.lifecycle.runtime.compose)
 	implementation(libs.androidx.lifecycle.viewmodel.compose)
 	implementation(libs.androidx.navigation3.runtime)
 	implementation(libs.androidx.navigation3.ui)
-	implementation(libs.danlew.joda)
 	implementation(libs.kotlinx.coroutines.android)
 	implementation(libs.kotlinx.serialization.json)
 	implementation(libs.timber)

@@ -46,7 +46,6 @@ FM FG Godsdeklaration innehåller information från följande källor (ej sekret
 
 Samt följande tredjepartsbibliotek:
 
-* [Joda-Time för Android](https://github.com/dlew/joda-time-android)
 * [PDFjet Open Source Edition for Java](https://pdfjet.com/java/index.html)
 * [Timber](https://github.com/JakeWharton/timber)
 

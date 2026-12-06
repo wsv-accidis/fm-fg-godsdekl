@@ -63,9 +63,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import se.accidis.fmfg.app.R
 import se.accidis.fmfg.app.export.PdfGenerator
+import se.accidis.fmfg.app.fmFgApplication
 import se.accidis.fmfg.app.model.DocumentRow
-import se.accidis.fmfg.app.services.DocumentsRepository
-import se.accidis.fmfg.app.services.Preferences
 import timber.log.Timber
 
 @Composable
@@ -73,14 +72,14 @@ fun DocumentEditScreen(
     onRowClick: (Int, DocumentRow) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
-    val appContext = context.applicationContext
+    val app = context.fmFgApplication
     val lifecycleOwner = LocalLifecycleOwner.current
     val viewModel: DocumentEditViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
                 DocumentEditViewModel(
-                    repository = DocumentsRepository.getInstance(appContext),
-                    preferences = Preferences.getInstance(appContext)
+                    repository = app.documentsRepository,
+                    preferences = app.preferences
                 )
             }
         }
@@ -152,7 +151,7 @@ fun DocumentEditScreen(
                                     enabled = !state.isExporting,
                                     onClick = {
                                         showMenu = false
-                                        viewModel.exportToPdf(appContext)
+                                        viewModel.exportToPdf(app)
                                     }
                                 )
                                 DropdownMenuItem(

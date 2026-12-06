@@ -25,20 +25,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import se.accidis.fmfg.app.R
+import se.accidis.fmfg.app.fmFgApplication
 import se.accidis.fmfg.app.model.Material
 import se.accidis.fmfg.app.model.MaterialSource
-import se.accidis.fmfg.app.services.MaterialsRepository
-import se.accidis.fmfg.app.services.Preferences
 
 @Composable
 fun MaterialsScreen(onMaterialClick: (Material) -> Unit) {
-    val context = LocalContext.current.applicationContext
+    val app = LocalContext.current.fmFgApplication
     val viewModel: MaterialsViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
                 MaterialsViewModel(
-                    repository = MaterialsRepository.getInstance(context),
-                    preferences = Preferences.getInstance(context)
+                    repository = app.materialsRepository,
+                    preferences = app.preferences
                 )
             }
         }

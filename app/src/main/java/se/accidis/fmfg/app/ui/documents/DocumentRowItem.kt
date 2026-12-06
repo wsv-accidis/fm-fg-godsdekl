@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import se.accidis.fmfg.app.R
 import se.accidis.fmfg.app.model.DocumentRow
+import se.accidis.fmfg.app.utils.DocumentFormatHelper
 import se.accidis.fmfg.app.utils.ValueHelper
 
 @Composable
@@ -52,8 +53,9 @@ internal fun DocumentRowItem(
         }
     }
 
-    val packagesText = remember(row, context) { row.packagesText(context) }
-    val weightVolumeText = remember(row, context) { row.weightVolumeText(context) }
+    val packagesText = remember(row, context) { DocumentFormatHelper.formatPackages(row, context) }
+    val weightVolumeText =
+        remember(row, context) { DocumentFormatHelper.formatWeightVolume(row, context) }
 
     Column(modifier = Modifier.clickable(onClick = onClick)) {
         Row(

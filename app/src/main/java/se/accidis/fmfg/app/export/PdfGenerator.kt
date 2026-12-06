@@ -17,11 +17,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import se.accidis.fmfg.app.BuildConfig
 import se.accidis.fmfg.app.R
+import se.accidis.fmfg.app.fmFgApplication
 import se.accidis.fmfg.app.model.Document
 import se.accidis.fmfg.app.model.DocumentRow
 import se.accidis.fmfg.app.model.Material
 import se.accidis.fmfg.app.services.LabelsRepository
 import se.accidis.fmfg.app.services.Preferences
+import se.accidis.fmfg.app.utils.DocumentFormatHelper
 import se.accidis.fmfg.app.utils.ValueHelper
 import timber.log.Timber
 import java.io.BufferedOutputStream
@@ -38,7 +40,7 @@ class PdfGenerator private constructor(
     private val pdf: PDF,
     private val context: Context,
 ) {
-    private val prefs: Preferences = Preferences.getInstance(context)
+    private val prefs: Preferences = context.fmFgApplication.preferences
 
     private val labelFont: Font = Font(pdf, CoreFont.TIMES_ROMAN).apply {
         setSize(6.0f)
@@ -61,8 +63,8 @@ class PdfGenerator private constructor(
             }
         }
 
-        val packagesCell = Cell(textFont, row.packagesText(context))
-        val weightVolumeCell = Cell(textFont, row.weightVolumeText(context))
+        val packagesCell = Cell(textFont, DocumentFormatHelper.formatPackages(row, context))
+        val weightVolumeCell = Cell(textFont, DocumentFormatHelper.formatWeightVolume(row, context))
 
         return listOf(materialCell, packagesCell, weightVolumeCell)
     }
@@ -150,7 +152,8 @@ class PdfGenerator private constructor(
         }
 
         for (tpKat in Material.TPKAT_MIN..Material.TPKAT_MAX) {
-            val weightVolumeByTpKat = document.weightVolumeStringByTpKat(tpKat, context)
+            val weightVolumeByTpKat =
+                DocumentFormatHelper.formatWeightVolumeByTpKat(document, tpKat, context)
             if (weightVolumeByTpKat.isNotEmpty()) {
                 val valueByTpKat = document.calculatedValueByTpKat(tpKat)
                 val valueCell = Cell(
@@ -349,7 +352,7 @@ class PdfGenerator private constructor(
     }
 
     private fun writeLabels(page: Page): Float {
-        val labels = LabelsRepository.getLabelsByDocument(document, true)
+        val labels = LabelsRepository.getLabelsByDocument(document)
         if (labels.isEmpty()) {
             return 0.0f
         }

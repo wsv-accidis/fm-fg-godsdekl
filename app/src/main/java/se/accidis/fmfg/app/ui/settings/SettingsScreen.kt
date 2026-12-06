@@ -35,20 +35,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import se.accidis.fmfg.app.R
-import se.accidis.fmfg.app.services.DocumentsRepository
-import se.accidis.fmfg.app.services.Preferences
+import se.accidis.fmfg.app.fmFgApplication
 import se.accidis.fmfg.app.ui.components.FieldLabel
 import se.accidis.fmfg.app.ui.theme.AppTheme
 
 @Composable
 fun SettingsScreen() {
-    val appContext = LocalContext.current.applicationContext
+    val app = LocalContext.current.fmFgApplication
     val viewModel: SettingsViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
                 SettingsViewModel(
-                    preferences = Preferences.getInstance(appContext),
-                    documentsRepository = DocumentsRepository.getInstance(appContext)
+                    preferences = app.preferences,
+                    documentsRepository = app.documentsRepository
                 )
             }
         }

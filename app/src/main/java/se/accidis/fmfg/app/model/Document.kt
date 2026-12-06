@@ -1,13 +1,7 @@
 package se.accidis.fmfg.app.model
 
-import android.content.Context
-import org.joda.time.DateTime
-import org.json.JSONArray
-import org.json.JSONObject
-import se.accidis.fmfg.app.R
-import se.accidis.fmfg.app.utils.ValueHelper.formatValue
-import se.accidis.fmfg.app.utils.JSONUtils
 import java.math.BigDecimal
+import java.time.OffsetDateTime
 import java.util.UUID
 
 /**
@@ -16,7 +10,7 @@ import java.util.UUID
 data class Document(
     val id: UUID,
     val rows: List<DocumentRow>,
-    val timestamp: DateTime?,
+    val timestamp: OffsetDateTime?,
     val author: String,
     val name: String,
     val sender: String,
@@ -64,43 +58,9 @@ data class Document(
         return totalWeight to totalVolume
     }
 
-    fun weightVolumeStringByTpKat(tpKat: Int, context: Context): String {
-        val (totalWeight, totalVolume) = weightAndVolumeByTpKat(tpKat)
-
-        val hasWeight = totalWeight.signum() != 0
-        val hasVolume = totalVolume.signum() != 0
-        if (!hasWeight && !hasVolume) {
-            return ""
-        }
-
-        return buildString {
-            if (hasWeight) {
-                append(context.getString(R.string.unit_kg_format, formatValue(totalWeight)))
-                if (hasVolume) {
-                    append(", ")
-                }
-            }
-            if (hasVolume) {
-                append(context.getString(R.string.unit_liter_format, formatValue(totalVolume)))
-            }
-        }
-    }
-
-    fun toJson(): JSONObject {
-        val json = JSONObject()
-        json.put(Keys.ID, id.toString())
-        JSONUtils.putDateTime(json, Keys.TIMESTAMP, timestamp)
-        json.put(Keys.NAME, name)
-        json.put(Keys.SENDER, sender)
-        json.put(Keys.RECIPIENT, recipient)
-        json.put(Keys.AUTHOR, author)
-        JSONUtils.putBooleanIfTrue(json, Keys.PROTECTED_TRANSPORT, isProtectedTransport)
-        JSONUtils.putOptString(json, Keys.VEHICLE_REG, vehicleReg)
-        JSONUtils.putOptString(json, Keys.VEHICLE_TYPE, vehicleType)
-        json.put(Keys.ROWS, JSONArray().apply { rows.forEach { put(it.toJson()) } })
-        return json
-    }
-
+    /**
+     * Keys used for persistence.
+     */
     object Keys {
         const val AUTHOR: String = "Author"
         const val ID: String = "Id"
@@ -112,27 +72,5 @@ data class Document(
         const val TIMESTAMP: String = "Timestamp"
         const val VEHICLE_REG: String = "VehicleReg"
         const val VEHICLE_TYPE: String = "VehicleType"
-    }
-
-    companion object {
-        fun fromJson(json: JSONObject): Document {
-            val rowsArray = json.getJSONArray(Keys.ROWS)
-            val rows = (0 until rowsArray.length()).map { i ->
-                DocumentRow.fromJson(rowsArray.getJSONObject(i))
-            }
-
-            return Document(
-                id = UUID.fromString(json.getString(Keys.ID)),
-                author = json.optString(Keys.AUTHOR),
-                timestamp = JSONUtils.optDateTime(json, Keys.TIMESTAMP),
-                isProtectedTransport = JSONUtils.optBoolean(json, Keys.PROTECTED_TRANSPORT),
-                name = json.optString(Keys.NAME),
-                sender = json.optString(Keys.SENDER),
-                recipient = json.optString(Keys.RECIPIENT),
-                rows = rows,
-                vehicleReg = json.optString(Keys.VEHICLE_REG),
-                vehicleType = json.optString(Keys.VEHICLE_TYPE)
-            )
-        }
     }
 }

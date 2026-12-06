@@ -4,7 +4,6 @@ import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
-import kotlin.text.iterator
 
 /**
  * Simple helper class for calculating and formatting values.
@@ -22,28 +21,21 @@ object ValueHelper {
         }
     }
 
-    @JvmStatic
-    fun formatValue(bigDecimal: BigDecimal): String {
-        return requireNotNull(valueFormat.get()).format(bigDecimal)
-    }
+    fun formatValue(bigDecimal: BigDecimal): String =
+        requireNotNull(valueFormat.get()).format(bigDecimal)
 
-    @JvmStatic
-    fun formatPlainValue(bigDecimal: BigDecimal): String {
-        return if (bigDecimal.compareTo(BigDecimal.ZERO) == 0) {
+    fun formatPlainValue(bigDecimal: BigDecimal): String =
+        if (bigDecimal.compareTo(BigDecimal.ZERO) == 0) {
             "0"
         } else {
             bigDecimal.stripTrailingZeros().toPlainString().replace('.', ',')
         }
-    }
 
-    @JvmStatic
-    fun getMultiplierByTpKat(tpKat: Int): Int {
-        return when (tpKat) {
-            1 -> 50
-            2 -> 3
-            3 -> 1
-            else -> 0
-        }
+    fun getMultiplierByTpKat(tpKat: Int): Int = when (tpKat) {
+        1 -> 50
+        2 -> 3
+        3 -> 1
+        else -> 0
     }
 
     fun initializeLocale(locale: Locale) {
@@ -51,7 +43,6 @@ object ValueHelper {
         formatSymbols = DecimalFormatSymbols.getInstance(locale)
     }
 
-    @JvmStatic
     fun isValidDecimalInput(value: String): Boolean {
         if (value.isEmpty()) return true
         var hasSeparator = false
@@ -66,7 +57,6 @@ object ValueHelper {
         return true
     }
 
-    @JvmStatic
     fun parseValue(text: String?): BigDecimal {
         if (text.isNullOrBlank()) {
             return BigDecimal.ZERO

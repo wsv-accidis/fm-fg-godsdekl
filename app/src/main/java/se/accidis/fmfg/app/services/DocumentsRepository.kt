@@ -16,26 +16,28 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.joda.time.DateTime
-import org.json.JSONObject
 import se.accidis.fmfg.app.R
 import se.accidis.fmfg.app.model.Document
 import se.accidis.fmfg.app.model.DocumentBuilder
+import se.accidis.fmfg.app.model.DocumentJson
 import se.accidis.fmfg.app.model.DocumentLink
 import se.accidis.fmfg.app.model.mutate
 import se.accidis.fmfg.app.utils.Resource
 import timber.log.Timber
 import java.io.FileNotFoundException
+import java.time.OffsetDateTime
 import java.util.UUID
 
 /**
  * Repository for documents using a single-store auto-save model.
  */
-class DocumentsRepository private constructor(context: Context) {
+class DocumentsRepository(
+    context: Context,
+    private val prefs: Preferences
+) {
     private val context: Context = context.applicationContext
     private val ioDispatcher = Dispatchers.IO.limitedParallelism(1)
     private var loadJob: Job? = null
-    private val prefs = Preferences.getInstance(this.context)
     private val repositoryScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
 
     private val _currentDocument = MutableStateFlow<Document?>(null)
@@ -220,7 +222,7 @@ class DocumentsRepository private constructor(context: Context) {
             return
         }
 
-        val savedDoc = document.copy(timestamp = DateTime.now())
+        val savedDoc = document.copy(timestamp = OffsetDateTime.now())
         Timber.d("Auto-saving document with ID: %s", savedDoc.id)
         _currentDocument.value = savedDoc
         prefs.currentDocumentId = savedDoc.id
@@ -272,7 +274,7 @@ class DocumentsRepository private constructor(context: Context) {
         val migratedDoc = if (legacyDoc.timestamp != null) {
             legacyDoc
         } else {
-            legacyDoc.copy(timestamp = DateTime.now())
+            legacyDoc.copy(timestamp = OffsetDateTime.now())
         }
 
         return try {
@@ -288,8 +290,7 @@ class DocumentsRepository private constructor(context: Context) {
 
     private fun readDocument(fileName: String): Document {
         val file = context.getFileStreamPath(fileName)
-        val str = AtomicFile(file).openRead().bufferedReader().use { it.readText() }
-        return Document.fromJson(JSONObject(str))
+        return AtomicFile(file).openRead().use { DocumentJson.readDocument(it) }
     }
 
     private fun readDocumentLink(fileName: String): DocumentLink {
@@ -326,7 +327,7 @@ class DocumentsRepository private constructor(context: Context) {
         val atomicFile = AtomicFile(file)
         val outputStream = atomicFile.startWrite()
         try {
-            outputStream.write(document.toJson().toString().toByteArray(Charsets.UTF_8))
+            DocumentJson.writeDocument(document, outputStream)
             atomicFile.finishWrite(outputStream)
         } catch (ex: Exception) {
             atomicFile.failWrite(outputStream)
@@ -338,15 +339,6 @@ class DocumentsRepository private constructor(context: Context) {
         private const val LEGACY_CURRENT_DOCUMENT = "CurrentDocument.json"
         private const val SAVED_DOCUMENT_PREFIX = "Saved_"
         private const val SAVED_DOCUMENT_SUFFIX = ".json"
-
-        @Volatile
-        private var singleton: DocumentsRepository? = null
-
-        @JvmStatic
-        fun getInstance(context: Context): DocumentsRepository =
-            singleton ?: synchronized(this) {
-                singleton ?: DocumentsRepository(context).also { singleton = it }
-            }
 
         private fun getFilenameByDocumentId(documentId: UUID): String =
             "$SAVED_DOCUMENT_PREFIX$documentId$SAVED_DOCUMENT_SUFFIX"

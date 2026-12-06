@@ -179,7 +179,7 @@ private fun MaterialEditFields(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.label_miljo_sm),
+                        painter = painterResource(R.drawable.label_miljo),
                         contentDescription = null,
                         modifier = Modifier.size(32.dp),
                         tint = Color.Unspecified

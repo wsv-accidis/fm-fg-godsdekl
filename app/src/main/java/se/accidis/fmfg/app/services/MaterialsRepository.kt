@@ -24,7 +24,7 @@ import timber.log.Timber
 /**
  * Repository for the materials list.
  */
-class MaterialsRepository private constructor(context: Context) {
+class MaterialsRepository(context: Context) {
     private val context: Context = context.applicationContext
     private val _materialsResource =
         MutableStateFlow<Resource<Map<MaterialSource, List<Material>>>>(Resource.Loading)
@@ -107,14 +107,5 @@ class MaterialsRepository private constructor(context: Context) {
             ignoreUnknownKeys = true
             coerceInputValues = true
         }
-
-        @Volatile
-        private var singleton: MaterialsRepository? = null
-
-        @JvmStatic
-        fun getInstance(context: Context): MaterialsRepository =
-            singleton ?: synchronized(this) {
-                singleton ?: MaterialsRepository(context).also { singleton = it }
-            }
     }
 }

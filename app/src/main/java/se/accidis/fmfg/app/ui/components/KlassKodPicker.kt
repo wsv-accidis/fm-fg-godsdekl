@@ -66,7 +66,7 @@ internal fun KlassKodChips(
                     leadingIcon = {
                         label?.let {
                             Icon(
-                                painter = painterResource(it.smallDrawable),
+                                painter = painterResource(it.drawable),
                                 contentDescription = null,
                                 modifier = Modifier.size(32.dp),
                                 tint = Color.Unspecified
@@ -137,7 +137,7 @@ internal fun KlassKodBottomSheet(
                         label = { Text(label.klassKod) },
                         leadingIcon = {
                             Icon(
-                                painter = painterResource(label.smallDrawable),
+                                painter = painterResource(label.drawable),
                                 contentDescription = null,
                                 modifier = Modifier.size(32.dp),
                                 tint = Color.Unspecified

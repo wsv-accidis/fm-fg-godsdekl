@@ -54,9 +54,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import se.accidis.fmfg.app.R
+import se.accidis.fmfg.app.fmFgApplication
 import se.accidis.fmfg.app.model.Material
 import se.accidis.fmfg.app.utils.ValueHelper
-import se.accidis.fmfg.app.services.DocumentsRepository
 import se.accidis.fmfg.app.ui.components.ExpandableCard
 import se.accidis.fmfg.app.ui.components.FieldLabel
 import se.accidis.fmfg.app.ui.components.InputRow
@@ -73,14 +73,14 @@ fun MaterialLoadScreen(
     sessionId: String,
     onBack: () -> Unit
 ) {
-    val context = LocalContext.current.applicationContext
+    val app = LocalContext.current.fmFgApplication
     val sessionKey = "${material.uniqueKey}_${rowIndex}_$sessionId"
     val viewModel: MaterialLoadViewModel = viewModel(
         key = sessionKey,
         factory = viewModelFactory {
             initializer {
                 MaterialLoadViewModel(
-                    repository = DocumentsRepository.getInstance(context),
+                    repository = app.documentsRepository,
                     material = material,
                     rowIndex = rowIndex
                 )

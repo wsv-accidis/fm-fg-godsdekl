@@ -5,7 +5,7 @@ package se.accidis.fmfg.app.utils
  */
 sealed class Resource<out T> {
     /** Represents the loading state of a resource. */
-    object Loading : Resource<Nothing>()
+    data object Loading : Resource<Nothing>()
     /** Represents the successful state of a resource with data. */
     data class Success<out T>(val data: T) : Resource<T>()
     /** Represents the error state of a resource with a throwable. */

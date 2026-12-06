@@ -1,19 +1,12 @@
 package se.accidis.fmfg.app.model
 
-import android.os.Parcelable
-import kotlinx.parcelize.IgnoredOnParcel
-import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
-import org.json.JSONArray
-import org.json.JSONObject
-import se.accidis.fmfg.app.utils.JSONUtils
 import java.math.BigDecimal
 
 /**
  * Model object for materials.
  */
 @Serializable
-@Parcelize
 data class Material(
     val fbet: String,
     val fben: String,
@@ -26,20 +19,16 @@ data class Material(
     val tunnelKod: String,
     val miljo: Boolean,
     val source: MaterialSource = MaterialSource.NONE
-) : Parcelable {
-    @IgnoredOnParcel
+) {
     val klassKodAsString: String by lazy(LazyThreadSafetyMode.PUBLICATION) { createLabels() }
 
-    @IgnoredOnParcel
     val fullText: String by lazy(LazyThreadSafetyMode.PUBLICATION) { createFullText() }
 
-    @IgnoredOnParcel
     val NEMkg: BigDecimal by lazy(LazyThreadSafetyMode.PUBLICATION) {
         BigDecimal.valueOf(NEMmg.toLong(), 6)
     }
 
     // Intentionally excludes source, NEMmg, and miljo; materials are uniquely identified by these fields.
-    @IgnoredOnParcel
     val uniqueKey: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
         "$UNnr|$namn|$fben|$fbet|${klassKod.joinToString(",")}|$tpKat|$frpGrp|$tunnelKod"
     }
@@ -51,19 +40,6 @@ data class Material(
             fbet.contains(search, ignoreCase = true) ||
             fben.contains(search, ignoreCase = true) ||
             UNnr.contains(search, ignoreCase = true)
-
-    fun toJson(): JSONObject = JSONObject().apply {
-        put(Keys.FBET, fbet)
-        put(Keys.FBEN, fben)
-        put(Keys.UNNR, UNnr)
-        put(Keys.NAMN, namn)
-        put(Keys.KLASSKOD, JSONArray(klassKod))
-        put(Keys.NEMMG, NEMmg)
-        put(Keys.TPKAT, tpKat)
-        put(Keys.FRPGRP, frpGrp)
-        put(Keys.TUNNELKOD, tunnelKod)
-        JSONUtils.putBooleanIfTrue(this, Keys.MILJO, miljo)
-    }
 
     override fun toString(): String = fben.ifBlank { namn }
 
@@ -116,27 +92,5 @@ data class Material(
     companion object {
         const val TPKAT_MAX: Int = 4
         const val TPKAT_MIN: Int = 1
-
-        @JvmStatic
-        fun fromJSON(json: JSONObject, source: MaterialSource): Material {
-            val klassKodJson = json.optJSONArray(Keys.KLASSKOD)
-            val klassKod =
-                if (null == klassKodJson) emptyList() else (0 until klassKodJson.length())
-                    .map { i -> klassKodJson.getString(i) }
-
-            return Material(
-                fbet = json.optString(Keys.FBET),
-                fben = json.optString(Keys.FBEN),
-                UNnr = json.optString(Keys.UNNR),
-                namn = json.getString(Keys.NAMN),
-                klassKod = klassKod,
-                NEMmg = json.optInt(Keys.NEMMG),
-                tpKat = json.getInt(Keys.TPKAT),
-                frpGrp = json.optString(Keys.FRPGRP),
-                tunnelKod = json.optString(Keys.TUNNELKOD),
-                miljo = JSONUtils.optBoolean(json, Keys.MILJO),
-                source = source
-            )
-        }
     }
 }
