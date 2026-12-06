@@ -28,6 +28,10 @@ internal enum class DocumentAddressField(
     RECIPIENT(
         labelResId = R.string.document_recipient,
         emptyTextResId = R.string.document_tap_to_edit_recipient
+    ),
+    AUTHOR(
+        labelResId = R.string.document_author,
+        emptyTextResId = R.string.document_tap_to_edit_author
     )
 }
 
@@ -35,6 +39,8 @@ internal enum class DocumentAddressField(
 internal fun DocumentAddressRows(
     sender: String,
     recipient: String,
+    author: String,
+    showAuthor: Boolean,
     onAddressClick: (DocumentAddressField) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -56,6 +62,20 @@ internal fun DocumentAddressRows(
             value = recipient,
             onClick = { onAddressClick(DocumentAddressField.RECIPIENT) }
         )
+
+        if (showAuthor) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            DocumentAddressItem(
+                field = DocumentAddressField.AUTHOR,
+                value = author,
+                onClick = { onAddressClick(DocumentAddressField.AUTHOR) }
+            )
+        }
 
         HorizontalDivider(
             thickness = 1.dp,

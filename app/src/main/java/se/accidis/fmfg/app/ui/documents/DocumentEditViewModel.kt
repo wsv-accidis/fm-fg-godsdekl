@@ -40,8 +40,9 @@ class DocumentEditViewModel(
     val uiState: StateFlow<DocumentEditUiState> = combine(
         repository.currentDocumentFlow,
         preferences.showFbetInDocumentFlow,
+        preferences.showAuthorInDocumentFlow,
         _isExporting
-    ) { document, showFbet, isExporting ->
+    ) { document, showFbet, showAuthor, isExporting ->
         val tpKatTotals = (Material.TPKAT_MIN..Material.TPKAT_MAX).mapNotNull { tpKat ->
             val (weightKg, volumeLiter) = document.weightAndVolumeByTpKat(tpKat)
             if (weightKg.signum() != 0 || volumeLiter.signum() != 0) {
@@ -59,9 +60,11 @@ class DocumentEditViewModel(
         DocumentEditUiState.Success(
             rows = document.rows,
             showFbet = showFbet,
+            showAuthor = showAuthor,
             documentName = document.name,
             sender = document.sender,
             recipient = document.recipient,
+            author = document.author,
             vehicleReg = document.vehicleReg,
             vehicleType = document.vehicleType,
             isProtectedTransport = document.isProtectedTransport,
@@ -123,10 +126,11 @@ class DocumentEditViewModel(
         }
     }
 
-    fun updateAddresses(sender: String, recipient: String) {
+    fun updateAddresses(sender: String, recipient: String, author: String) {
         repository.mutateCurrentDocument {
             this.sender = sender.trim()
             this.recipient = recipient.trim()
+            this.author = author.trim()
         }
     }
 

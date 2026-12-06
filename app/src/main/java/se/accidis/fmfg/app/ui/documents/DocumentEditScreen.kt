@@ -201,6 +201,8 @@ fun DocumentEditScreen(
                         DocumentAddressRows(
                             sender = state.sender,
                             recipient = state.recipient,
+                            author = state.author,
+                            showAuthor = state.showAuthor,
                             onAddressClick = { field -> activeAddressField = field }
                         )
                     }
@@ -250,10 +252,13 @@ fun DocumentEditScreen(
                     initialFocusField = field,
                     initialSender = state.sender,
                     initialRecipient = state.recipient,
-                    onDismiss = { newSender, newRecipient ->
+                    initialAuthor = state.author,
+                    showAuthor = state.showAuthor,
+                    onDismiss = { newSender, newRecipient, newAuthor ->
                         viewModel.updateAddresses(
                             sender = newSender,
-                            recipient = newRecipient
+                            recipient = newRecipient,
+                            author = newAuthor
                         )
                         activeAddressField = null
                     }

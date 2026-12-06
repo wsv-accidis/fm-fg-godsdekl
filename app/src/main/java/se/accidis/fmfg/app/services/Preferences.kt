@@ -34,30 +34,57 @@ class Preferences private constructor(context: Context) {
             }
         }
 
-    val defaultAuthor: String
+    var defaultAuthor: String
         get() = prefs.getString(Keys.DEFAULT_AUTHOR, "").orEmpty()
-
-    fun shouldShowAuthorInDocument(): Boolean {
-        return prefs.getBoolean(Keys.SHOW_AUTHOR_IN_DOCUMENT, false)
-    }
-
-    fun shouldShowFbetInDocument(): Boolean {
-        return prefs.getBoolean(Keys.SHOW_FBET_IN_DOCUMENT, false)
-    }
-
-    val showFbetInDocumentFlow: Flow<Boolean> = callbackFlow {
-        trySend(shouldShowFbetInDocument())
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == Keys.SHOW_FBET_IN_DOCUMENT || key == null) {
-                trySend(shouldShowFbetInDocument())
+        set(value) {
+            prefs.edit {
+                putString(Keys.DEFAULT_AUTHOR, value)
             }
         }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        awaitClose {
-            prefs.unregisterOnSharedPreferenceChangeListener(listener)
-        }
-    }.distinctUntilChanged()
 
+    var showAuthorInDocument: Boolean
+        get() = prefs.getBoolean(Keys.SHOW_AUTHOR_IN_DOCUMENT, false)
+        set(value) {
+            prefs.edit {
+                putBoolean(Keys.SHOW_AUTHOR_IN_DOCUMENT, value)
+            }
+        }
+
+    var showFbetInDocument: Boolean
+        get() = prefs.getBoolean(Keys.SHOW_FBET_IN_DOCUMENT, false)
+        set(value) {
+            prefs.edit {
+                putBoolean(Keys.SHOW_FBET_IN_DOCUMENT, value)
+            }
+        }
+
+    fun shouldShowAuthorInDocument(): Boolean = showAuthorInDocument
+
+    fun shouldShowFbetInDocument(): Boolean = showFbetInDocument
+
+    val showAuthorInDocumentFlow: Flow<Boolean> =
+        booleanPreferenceFlow(Keys.SHOW_AUTHOR_IN_DOCUMENT) { showAuthorInDocument }
+
+    val showFbetInDocumentFlow: Flow<Boolean> =
+        booleanPreferenceFlow(Keys.SHOW_FBET_IN_DOCUMENT) { showFbetInDocument }
+
+    private fun booleanPreferenceFlow(key: String, getter: () -> Boolean): Flow<Boolean> =
+        callbackFlow {
+            trySend(getter())
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
+                if (changedKey == key || changedKey == null) {
+                    trySend(getter())
+                }
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            awaitClose {
+                prefs.unregisterOnSharedPreferenceChangeListener(listener)
+            }
+        }.distinctUntilChanged()
+
+    /**
+     * Preference keys used in shared preferences storage.
+     */
     object Keys {
         const val CURRENT_DOCUMENT_ID: String = "CurrentDocumentId"
         const val DEFAULT_AUTHOR: String = "DefaultAuthor"

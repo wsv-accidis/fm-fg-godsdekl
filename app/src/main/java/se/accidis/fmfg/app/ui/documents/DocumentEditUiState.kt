@@ -19,9 +19,11 @@ sealed interface DocumentEditUiState {
     data class Success(
         val rows: List<DocumentRow>,
         val showFbet: Boolean,
+        val showAuthor: Boolean,
         val documentName: String,
         val sender: String,
         val recipient: String,
+        val author: String,
         val vehicleReg: String,
         val vehicleType: String,
         val isProtectedTransport: Boolean,

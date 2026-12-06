@@ -47,7 +47,7 @@ class DocumentsRepository private constructor(context: Context) {
 
     private val initialDocumentLoad: Deferred<Document> = repositoryScope.async(ioDispatcher) {
         val document = migrateLegacyCurrentDocument() ?: loadActiveDocument()
-            ?: DocumentBuilder.createNew(author = prefs.defaultAuthor)
+            ?: DocumentBuilder.createNew(author = prefs.defaultAuthor.trim())
         _currentDocument.compareAndSet(null, document)
         val current = _currentDocument.value ?: document
         Timber.d("Current document initialized with ID: %s", current.id)
@@ -102,10 +102,24 @@ class DocumentsRepository private constructor(context: Context) {
                 return@launch
             }
 
-            val newDoc = DocumentBuilder.createNew(author = prefs.defaultAuthor)
+            val newDoc = DocumentBuilder.createNew(author = prefs.defaultAuthor.trim())
             Timber.d("Created new document with ID: %s", newDoc.id)
             _currentDocument.value = newDoc
             prefs.currentDocumentId = null
+        }
+    }
+
+    fun applyDefaultAuthorToEmptyDocument(previousDefault: String, newDefault: String) {
+        repositoryScope.launch {
+            val current = awaitCurrentDocument()
+            if (current.isEmpty && !current.isSaved &&
+                (current.author.isBlank() || current.author == previousDefault)
+            ) {
+                val updated = current.mutate { author = newDefault }
+                if (updated != current) {
+                    _currentDocument.value = updated
+                }
+            }
         }
     }
 
@@ -113,7 +127,7 @@ class DocumentsRepository private constructor(context: Context) {
         Timber.d("Deleting document with ID: %s", id)
         repositoryScope.launch {
             if (awaitCurrentDocument().id == id) {
-                _currentDocument.value = DocumentBuilder.createNew(author = prefs.defaultAuthor)
+                _currentDocument.value = DocumentBuilder.createNew(author = prefs.defaultAuthor.trim())
                 prefs.currentDocumentId = null
             }
 

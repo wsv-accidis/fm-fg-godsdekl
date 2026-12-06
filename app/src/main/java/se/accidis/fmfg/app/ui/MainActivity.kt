@@ -24,6 +24,7 @@ import se.accidis.fmfg.app.ui.materials.MaterialLoadScreen
 import se.accidis.fmfg.app.ui.materials.MaterialsScreen
 import se.accidis.fmfg.app.ui.references.ReferenceDetailScreen
 import se.accidis.fmfg.app.ui.references.ReferencesScreen
+import se.accidis.fmfg.app.ui.settings.SettingsScreen
 import se.accidis.fmfg.app.ui.theme.AppTheme
 
 /**

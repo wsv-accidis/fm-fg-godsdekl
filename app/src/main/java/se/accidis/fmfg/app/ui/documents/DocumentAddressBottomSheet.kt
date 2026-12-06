@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -35,13 +37,17 @@ internal fun DocumentAddressBottomSheet(
     initialFocusField: DocumentAddressField,
     initialSender: String,
     initialRecipient: String,
-    onDismiss: (sender: String, recipient: String) -> Unit
+    initialAuthor: String,
+    showAuthor: Boolean,
+    onDismiss: (sender: String, recipient: String, author: String) -> Unit
 ) {
     var sender by rememberSaveable(initialSender) { mutableStateOf(initialSender) }
     var recipient by rememberSaveable(initialRecipient) { mutableStateOf(initialRecipient) }
+    var author by rememberSaveable(initialAuthor) { mutableStateOf(initialAuthor) }
 
     val senderFocusRequester = remember { FocusRequester() }
     val recipientFocusRequester = remember { FocusRequester() }
+    val authorFocusRequester = remember { FocusRequester() }
 
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -50,13 +56,14 @@ internal fun DocumentAddressBottomSheet(
     val dismissWithAnimation = rememberSheetDismissHandler(sheetState)
 
     val notifyDismiss = {
-        onDismiss(sender, recipient)
+        onDismiss(sender, recipient, author)
     }
 
     LaunchedEffect(initialFocusField) {
         when (initialFocusField) {
             DocumentAddressField.SENDER -> senderFocusRequester.requestFocus()
             DocumentAddressField.RECIPIENT -> recipientFocusRequester.requestFocus()
+            DocumentAddressField.AUTHOR -> if (showAuthor) authorFocusRequester.requestFocus()
         }
     }
 
@@ -66,6 +73,7 @@ internal fun DocumentAddressBottomSheet(
     ) {
         Column(
             modifier = Modifier
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp)
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -97,6 +105,22 @@ internal fun DocumentAddressBottomSheet(
                 minLines = 3,
                 maxLines = 5
             )
+
+            if (showAuthor) {
+                TextField(
+                    value = author,
+                    onValueChange = { author = it },
+                    label = { FieldLabel(R.string.document_author) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(authorFocusRequester),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences
+                    ),
+                    minLines = 3,
+                    maxLines = 5
+                )
+            }
 
             Button(
                 onClick = { dismissWithAnimation(notifyDismiss) },
