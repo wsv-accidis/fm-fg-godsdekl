@@ -39,6 +39,9 @@ data class DocumentRow(
     }
 
     fun weightVolumeText(context: Context): String {
+        if (weightVolume.signum() <= 0) {
+            return ""
+        }
         val resId = if (isVolume) R.string.unit_liter_format else R.string.unit_kg_format
         return context.getString(resId, ValueHelper.formatValue(weightVolume))
     }

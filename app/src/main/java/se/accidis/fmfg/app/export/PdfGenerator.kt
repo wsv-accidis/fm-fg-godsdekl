@@ -53,10 +53,10 @@ class PdfGenerator private constructor(
         setItalic(true)
     }
 
-    private fun createDocumentRow1(row: DocumentRow): List<Cell> {
+    private fun createDocumentRow1(row: DocumentRow, hasSecondRow: Boolean): List<Cell> {
         val materialCell = Cell(textFont, row.material.fullText).apply {
             setLeftPadding(0f)
-            if (row.isFreeText) {
+            if (!hasSecondRow) {
                 setBottomPadding(ROW_BOTTOM_PADDING)
             }
         }
@@ -67,15 +67,17 @@ class PdfGenerator private constructor(
         return listOf(materialCell, packagesCell, weightVolumeCell)
     }
 
-    private fun createDocumentRow2(row: DocumentRow, withFbet: Boolean): List<Cell> {
+    private fun createDocumentRow2(row: DocumentRow, withFbet: Boolean): List<Cell>? {
         val materialText = buildString {
             val material = row.material
-            if (material.fben.isNotEmpty()) {
-                if (withFbet) {
-                    append(material.fbet)
+            if (withFbet && material.fbet.isNotBlank()) {
+                append(material.fbet.trim())
+            }
+            if (material.fben.isNotBlank()) {
+                if (isNotEmpty()) {
                     append(' ')
                 }
-                append(material.fben)
+                append(material.fben.trim())
             }
 
             if (row.hasNEM()) {
@@ -91,13 +93,18 @@ class PdfGenerator private constructor(
             }
         }
 
+        val hasNem = row.hasNEM()
+        if (materialText.isEmpty() && !hasNem) {
+            return null
+        }
+
         val materialCell = Cell(textFont, materialText).apply {
             setLeftPadding(0f)
             setBottomPadding(ROW_BOTTOM_PADDING)
         }
 
         val emptyCell = Cell(textFont, EMPTY_STR)
-        val nemCell = if (row.hasNEM()) {
+        val nemCell = if (hasNem) {
             Cell(
                 textFont,
                 context.getString(
@@ -116,9 +123,10 @@ class PdfGenerator private constructor(
         val withFbet = prefs.shouldShowFbetInDocument()
 
         for (documentRow in document.rows) {
-            rows.add(createDocumentRow1(documentRow))
-            if (!documentRow.isFreeText) {
-                rows.add(createDocumentRow2(documentRow, withFbet))
+            val row2 = createDocumentRow2(documentRow, withFbet)
+            rows.add(createDocumentRow1(documentRow, hasSecondRow = row2 != null))
+            if (row2 != null) {
+                rows.add(row2)
             }
         }
     }
