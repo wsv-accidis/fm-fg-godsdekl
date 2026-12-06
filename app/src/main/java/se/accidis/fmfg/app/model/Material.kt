@@ -1,6 +1,5 @@
 package se.accidis.fmfg.app.model
 
-import android.os.Bundle
 import android.os.Parcelable
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
@@ -52,20 +51,6 @@ data class Material(
             fbet.contains(search, ignoreCase = true) ||
             fben.contains(search, ignoreCase = true) ||
             UNnr.contains(search, ignoreCase = true)
-
-    fun toBundle(): Bundle = Bundle().apply {
-        putString(Keys.FBET, fbet)
-        putString(Keys.FBEN, fben)
-        putString(Keys.UNNR, UNnr)
-        putString(Keys.NAMN, namn)
-        putStringArray(Keys.KLASSKOD, klassKod.toTypedArray())
-        putInt(Keys.NEMMG, NEMmg)
-        putInt(Keys.TPKAT, tpKat)
-        putString(Keys.FRPGRP, frpGrp)
-        putString(Keys.TUNNELKOD, tunnelKod)
-        putBoolean(Keys.MILJO, miljo)
-        putString(Keys.SOURCE, source.name)
-    }
 
     fun toJson(): JSONObject = JSONObject().apply {
         put(Keys.FBET, fbet)
@@ -123,7 +108,6 @@ data class Material(
         const val MILJO: String = "Miljo"
         const val NAMN: String = "Namn"
         const val NEMMG: String = "NEMmg"
-        const val SOURCE: String = "Source"
         const val TPKAT: String = "TpKat"
         const val TUNNELKOD: String = "TunnelKod"
         const val UNNR: String = "UNnr"
@@ -132,22 +116,6 @@ data class Material(
     companion object {
         const val TPKAT_MAX: Int = 4
         const val TPKAT_MIN: Int = 1
-
-        @JvmStatic
-        fun fromBundle(bundle: Bundle): Material = Material(
-            fbet = bundle.getString(Keys.FBET).orEmpty(),
-            fben = bundle.getString(Keys.FBEN).orEmpty(),
-            UNnr = bundle.getString(Keys.UNNR).orEmpty(),
-            namn = bundle.getString(Keys.NAMN).orEmpty(),
-            klassKod = bundle.getStringArray(Keys.KLASSKOD)?.toList().orEmpty(),
-            NEMmg = bundle.getInt(Keys.NEMMG),
-            tpKat = bundle.getInt(Keys.TPKAT),
-            frpGrp = bundle.getString(Keys.FRPGRP).orEmpty(),
-            tunnelKod = bundle.getString(Keys.TUNNELKOD).orEmpty(),
-            miljo = bundle.getBoolean(Keys.MILJO),
-            source = bundle.getString(Keys.SOURCE)?.let { MaterialSource.valueOf(it) }
-                ?: MaterialSource.NONE
-        )
 
         @JvmStatic
         fun fromJSON(json: JSONObject, source: MaterialSource): Material {

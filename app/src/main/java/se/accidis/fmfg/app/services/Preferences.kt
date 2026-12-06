@@ -58,10 +58,6 @@ class Preferences private constructor(context: Context) {
             }
         }
 
-    fun shouldShowAuthorInDocument(): Boolean = showAuthorInDocument
-
-    fun shouldShowFbetInDocument(): Boolean = showFbetInDocument
-
     val showAuthorInDocumentFlow: Flow<Boolean> =
         booleanPreferenceFlow(Keys.SHOW_AUTHOR_IN_DOCUMENT) { showAuthorInDocument }
 

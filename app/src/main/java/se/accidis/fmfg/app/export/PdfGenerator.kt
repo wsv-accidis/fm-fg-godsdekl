@@ -15,13 +15,13 @@ import com.pdfjet.TextBlock
 import com.pdfjet.TextLine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import se.accidis.fmfg.app.BuildConfig
 import se.accidis.fmfg.app.R
 import se.accidis.fmfg.app.model.Document
 import se.accidis.fmfg.app.model.DocumentRow
 import se.accidis.fmfg.app.model.Material
 import se.accidis.fmfg.app.services.LabelsRepository
 import se.accidis.fmfg.app.services.Preferences
-import se.accidis.fmfg.app.utils.AndroidUtils
 import se.accidis.fmfg.app.utils.ValueHelper
 import timber.log.Timber
 import java.io.BufferedOutputStream
@@ -120,7 +120,7 @@ class PdfGenerator private constructor(
     }
 
     private fun createDocumentRows(rows: MutableList<List<Cell>>) {
-        val withFbet = prefs.shouldShowFbetInDocument()
+        val withFbet = prefs.showFbetInDocument
 
         for (documentRow in document.rows) {
             val row2 = createDocumentRow2(documentRow, withFbet)
@@ -299,7 +299,7 @@ class PdfGenerator private constructor(
             context.getString(
                 R.string.document_export_vanity_format,
                 context.getString(R.string.app_name),
-                AndroidUtils.getAppVersionName(context)
+                BuildConfig.VERSION_NAME
             )
         ).apply {
             setLocation(HORIZONTAL_MARGIN, PAGE_HEIGHT - FOOTER_BOTTOM_MARGIN)
