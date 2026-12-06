@@ -38,12 +38,12 @@ internal fun DocumentRowItem(
     val middleLeftText = remember(row.material, showFbet, amountText) {
         buildString {
             val material = row.material
+            if (showFbet && material.fbet.isNotBlank()) {
+                append(material.fbet.trim())
+            }
             if (material.fben.isNotBlank()) {
-                if (showFbet && material.fbet.isNotBlank()) {
-                    append(material.fbet)
-                    append(' ')
-                }
-                append(material.fben)
+                if (isNotEmpty()) append(' ')
+                append(material.fben.trim())
             }
             if (amountText.isNotBlank()) {
                 if (isNotEmpty()) append(' ')

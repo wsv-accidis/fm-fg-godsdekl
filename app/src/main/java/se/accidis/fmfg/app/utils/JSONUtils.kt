@@ -8,7 +8,6 @@ import org.json.JSONObject
  * Utility methods for working with JSON.
  */
 object JSONUtils {
-    private const val BOOLEAN_NULL = 0
     private const val BOOLEAN_TRUE = 1
 
     private val isoDateTimeFormatter = ISODateTimeFormat.dateTimeNoMillis()
@@ -28,8 +27,14 @@ object JSONUtils {
     }
 
     fun optBoolean(json: JSONObject, key: String?): Boolean {
-        val value = json.optInt(key, BOOLEAN_NULL)
-        return value == BOOLEAN_TRUE
+        if (key == null || !json.has(key) || json.isNull(key)) {
+            return false
+        }
+        return when (val value = json.opt(key) ?: return false) {
+            is Boolean -> value
+            is Number -> value.toInt() == BOOLEAN_TRUE
+            else -> false
+        }
     }
 
     fun putBooleanIfTrue(json: JSONObject, key: String, value: Boolean) {

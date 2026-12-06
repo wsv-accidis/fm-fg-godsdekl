@@ -52,7 +52,7 @@ data class DocumentRow(
     fun toJson(): JSONObject = material.toJson().apply {
         put(Keys.AMOUNT, amount.toString())
         JSONUtils.putBooleanIfTrue(this, Keys.IS_FREE_TEXT, isFreeText)
-        put(Keys.IS_VOLUME, isVolume)
+        JSONUtils.putBooleanIfTrue(this, Keys.IS_VOLUME, isVolume)
         put(Keys.NUMBER_OF_PKGS, numberOfPackages)
         put(Keys.TYPE_OF_PKGS, typeOfPackages)
         put(Keys.WEIGHT_VOLUME, weightVolume.toString())
@@ -69,14 +69,23 @@ data class DocumentRow(
 
     companion object {
         @JvmStatic
-        fun fromJson(json: JSONObject): DocumentRow = DocumentRow(
-            material = Material.fromJSON(json, MaterialSource.NONE),
-            amount = BigDecimal(json.getString(Keys.AMOUNT)),
-            isVolume = json.getBoolean(Keys.IS_VOLUME),
-            numberOfPackages = json.getInt(Keys.NUMBER_OF_PKGS),
-            typeOfPackages = json.optString(Keys.TYPE_OF_PKGS, ""),
-            weightVolume = BigDecimal(json.getString(Keys.WEIGHT_VOLUME)),
-            isFreeText = json.optBoolean(Keys.IS_FREE_TEXT, false)
-        )
+        fun fromJson(json: JSONObject): DocumentRow {
+            val numberOfPackages = json.getInt(Keys.NUMBER_OF_PKGS)
+            val weightVolume = BigDecimal(json.getString(Keys.WEIGHT_VOLUME))
+            // Backcompat hack: treat legacy rows lacking packages and weight/volume as free-text
+            // so they remain editable (MaterialLoadScreen cannot save them); can be removed later.
+            val isFreeText = JSONUtils.optBoolean(json, Keys.IS_FREE_TEXT) ||
+                (numberOfPackages == 0 && weightVolume.signum() == 0)
+
+            return DocumentRow(
+                material = Material.fromJSON(json, MaterialSource.NONE),
+                amount = BigDecimal(json.getString(Keys.AMOUNT)),
+                isVolume = JSONUtils.optBoolean(json, Keys.IS_VOLUME),
+                numberOfPackages = numberOfPackages,
+                typeOfPackages = json.optString(Keys.TYPE_OF_PKGS, ""),
+                weightVolume = weightVolume,
+                isFreeText = isFreeText
+            )
+        }
     }
 }

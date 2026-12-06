@@ -7,6 +7,7 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 import org.json.JSONArray
 import org.json.JSONObject
+import se.accidis.fmfg.app.utils.JSONUtils
 import java.math.BigDecimal
 
 /**
@@ -76,7 +77,7 @@ data class Material(
         put(Keys.TPKAT, tpKat)
         put(Keys.FRPGRP, frpGrp)
         put(Keys.TUNNELKOD, tunnelKod)
-        put(Keys.MILJO, miljo)
+        JSONUtils.putBooleanIfTrue(this, Keys.MILJO, miljo)
     }
 
     override fun toString(): String = fben.ifBlank { namn }
@@ -165,7 +166,7 @@ data class Material(
                 tpKat = json.getInt(Keys.TPKAT),
                 frpGrp = json.optString(Keys.FRPGRP),
                 tunnelKod = json.optString(Keys.TUNNELKOD),
-                miljo = json.optBoolean(Keys.MILJO),
+                miljo = JSONUtils.optBoolean(json, Keys.MILJO),
                 source = source
             )
         }
