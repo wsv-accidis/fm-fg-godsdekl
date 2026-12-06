@@ -71,6 +71,7 @@ class DocumentEditViewModel(
             totalNemKg = document.totalNEMkg,
             tpKatTotals = tpKatTotals,
             totalValue = document.calculatedTotalValue,
+            isEmpty = document.isEmpty,
             isViolatingColoadingRules = ColoadingHelper.isViolationOfColoadingRules(document),
             isExporting = isExporting
         )
@@ -88,6 +89,10 @@ class DocumentEditViewModel(
 
     fun createNewDocument() {
         repository.createNewDocument()
+    }
+
+    fun duplicateDocument() {
+        repository.duplicateCurrentDocument()
     }
 
     fun exportToPdf(context: Context) {

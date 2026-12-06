@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.joda.time.DateTime
 import org.json.JSONObject
+import se.accidis.fmfg.app.R
 import se.accidis.fmfg.app.model.Document
 import se.accidis.fmfg.app.model.DocumentBuilder
 import se.accidis.fmfg.app.model.DocumentLink
@@ -106,6 +107,33 @@ class DocumentsRepository private constructor(context: Context) {
             Timber.d("Created new document with ID: %s", newDoc.id)
             _currentDocument.value = newDoc
             prefs.currentDocumentId = null
+        }
+    }
+
+    fun duplicateCurrentDocument() {
+        repositoryScope.launch {
+            val current = awaitCurrentDocument()
+            if (current.isEmpty) {
+                Timber.d("Current document is empty, skipping duplicate.")
+                return@launch
+            }
+
+            val baseName = current.name.trim().ifBlank {
+                context.getString(R.string.document_no_name)
+            }
+            val copySuffix = context.getString(R.string.document_copy_suffix)
+            val copyName = if (baseName.endsWith(copySuffix, ignoreCase = true)) {
+                baseName
+            } else {
+                "$baseName $copySuffix"
+            }
+            val copy = current.copy(
+                id = UUID.randomUUID(),
+                name = copyName,
+                timestamp = null
+            )
+            Timber.d("Duplicated document %s to new ID: %s", current.id, copy.id)
+            updateCurrentDocument(copy)
         }
     }
 

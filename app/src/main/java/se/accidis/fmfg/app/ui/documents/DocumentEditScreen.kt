@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.MoreVert
@@ -174,6 +175,15 @@ fun DocumentEditScreen(
                                     onClick = {
                                         showMenu = false
                                         viewModel.createNewDocument()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.document_copy)) },
+                                    leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+                                    enabled = !state.isEmpty,
+                                    onClick = {
+                                        showMenu = false
+                                        viewModel.duplicateDocument()
                                     }
                                 )
                                 DropdownMenuItem(

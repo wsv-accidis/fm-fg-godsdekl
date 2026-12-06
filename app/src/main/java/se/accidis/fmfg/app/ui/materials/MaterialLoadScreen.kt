@@ -346,6 +346,7 @@ private fun CalculationSummary(uiState: MaterialLoadUiState) {
     val multiplier = ValueHelper.getMultiplierByTpKat(uiState.tpKat)
     val calculatedMassBd = uiState.weightVolumePointsBasis
     val pointsBd = uiState.totalPoints
+    val documentTotalPointsBd = uiState.documentTotalPoints
 
     Row(
         modifier = Modifier
@@ -368,6 +369,11 @@ private fun CalculationSummary(uiState: MaterialLoadUiState) {
                 text = stringResource(R.string.material_load_value),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = stringResource(R.string.material_load_total_value),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -392,6 +398,15 @@ private fun CalculationSummary(uiState: MaterialLoadUiState) {
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = stringResource(
+                    R.string.unit_points_format,
+                    ValueHelper.formatValue(documentTotalPointsBd)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }

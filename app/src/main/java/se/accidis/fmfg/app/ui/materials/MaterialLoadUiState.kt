@@ -25,7 +25,8 @@ data class MaterialLoadUiState(
     val tpKat: Int = 0,
     val frpGrp: String = "",
     val tunnelKod: String = "",
-    val miljo: Boolean = false
+    val miljo: Boolean = false,
+    val otherRowsPoints: BigDecimal = BigDecimal.ZERO
 ) {
     val canLoadMaterial: Boolean = run {
         val numPkgs = numberOfPkgs.toIntOrNull() ?: 0
@@ -48,4 +49,6 @@ data class MaterialLoadUiState(
         weightVolumePointsBasis.multiply(
             BigDecimal.valueOf(ValueHelper.getMultiplierByTpKat(tpKat).toLong())
         )
+
+    val documentTotalPoints: BigDecimal = otherRowsPoints.add(totalPoints)
 }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import se.accidis.fmfg.app.R
+import se.accidis.fmfg.app.model.Document
 import se.accidis.fmfg.app.model.DocumentRow
 import se.accidis.fmfg.app.model.Material
 import se.accidis.fmfg.app.model.MaterialSource
@@ -67,28 +68,46 @@ class MaterialLoadViewModel(
     private val rowIndex: Int? = null
 ) : ViewModel() {
 
+    private val initialDocument: Document? = repository.currentDocumentOrNull
     private val initialRow: DocumentRow? =
-        rowIndex?.let { repository.currentDocumentOrNull?.rows?.getOrNull(it) }
+        rowIndex?.let { initialDocument?.rows?.getOrNull(it) }
 
     private val _uiState = MutableStateFlow(
-        createInitialState(initialRow?.material ?: material, initialRow)
+        createInitialState(
+            initialMaterial = initialRow?.material ?: material,
+            initialRow = initialRow,
+            otherRowsPoints = calculateOtherRowsPoints(initialDocument, initialRow)
+        )
     )
     val uiState: StateFlow<MaterialLoadUiState> = _uiState.asStateFlow()
 
     init {
-        if (rowIndex != null && initialRow == null) {
+        if (initialDocument == null) {
             viewModelScope.launch {
-                val row = repository.awaitCurrentDocument().rows.getOrNull(rowIndex)
+                val doc = repository.awaitCurrentDocument()
+                val row = rowIndex?.let { doc.rows.getOrNull(it) }
+                val otherPoints = calculateOtherRowsPoints(doc, row)
                 if (row != null) {
-                    _uiState.value = createInitialState(row.material, row)
+                    _uiState.value = createInitialState(row.material, row, otherPoints)
+                } else {
+                    _uiState.update { it.copy(otherRowsPoints = otherPoints) }
                 }
             }
         }
     }
 
+    private fun calculateOtherRowsPoints(
+        document: Document?,
+        existingRow: DocumentRow?
+    ): BigDecimal {
+        val total = document?.calculatedTotalValue ?: BigDecimal.ZERO
+        return if (existingRow != null) total.subtract(existingRow.calculatedValue) else total
+    }
+
     private fun createInitialState(
         initialMaterial: Material,
-        initialRow: DocumentRow?
+        initialRow: DocumentRow?,
+        otherRowsPoints: BigDecimal
     ): MaterialLoadUiState {
         val nemMg = initialMaterial.NEMmg.toLong()
         val nemUnit = NemUnit.forMg(nemMg)
@@ -134,7 +153,8 @@ class MaterialLoadViewModel(
             tpKat = initialMaterial.tpKat,
             frpGrp = initialMaterial.frpGrp,
             tunnelKod = initialMaterial.tunnelKod,
-            miljo = initialMaterial.miljo
+            miljo = initialMaterial.miljo,
+            otherRowsPoints = otherRowsPoints
         )
     }
 

@@ -30,6 +30,7 @@ sealed interface DocumentEditUiState {
         val totalNemKg: BigDecimal,
         val tpKatTotals: List<TpKatTotal>,
         val totalValue: BigDecimal,
+        val isEmpty: Boolean,
         val isViolatingColoadingRules: Boolean,
         val isExporting: Boolean
     ) : DocumentEditUiState
