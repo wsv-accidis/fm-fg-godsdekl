@@ -45,8 +45,9 @@ FM FG Godsdeklaration innehåller information från följande källor (ej sekret
 * [Skriftliga instruktioner vid transport av farligt gods (MCF)](https://www.mcf.se/sv/amnesomraden/skydd-mot-olyckor-och-farliga-amnen/farligt-gods/skyltar-och-etiketter-for-transport-av-farligt-gods/skriftliga-instruktioner/)
 
 Samt följande tredjepartsbibliotek:
- 
+
 * [Joda-Time för Android](https://github.com/dlew/joda-time-android)
 * [PDFjet Open Source Edition for Java](https://pdfjet.com/java/index.html)
+* [Timber](https://github.com/JakeWharton/timber)
 
-Samt allmänna bibliotek för utveckling av Android-appar som publicerats av Google.
+Samt allmänna bibliotek för utveckling av Android-appar som publicerats av Google och JetBrains.

@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.text.htmlEncode
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import java.io.IOException
+import se.accidis.fmfg.app.BuildConfig
 import timber.log.Timber
 
 @Composable
@@ -95,16 +98,14 @@ fun ReferenceDetailScreen(
                         }
                     }
                     webViewClient = ReferenceWebViewClient(context)
-                    tag = page.assetUrl
-                    loadUrl(page.assetUrl)
+                    loadReferencePage(page)
                     webViewRef = this
                 }
             },
             update = { webView ->
                 webView.setBackgroundColor(surfaceColor)
                 if (webView.tag != page.assetUrl) {
-                    webView.tag = page.assetUrl
-                    webView.loadUrl(page.assetUrl)
+                    webView.loadReferencePage(page)
                 }
             },
             onRelease = { webView ->
@@ -118,6 +119,9 @@ fun ReferenceDetailScreen(
     }
 }
 
+/**
+ * Intercepts external links in reference HTML pages and opens them with an appropriate system intent.
+ */
 private class ReferenceWebViewClient(
     private val context: Context,
 ) : WebViewClient() {
@@ -131,10 +135,22 @@ private class ReferenceWebViewClient(
         openExternalUri(context, uri)
         return true
     }
+}
 
-    companion object {
-        private const val ASSET_URL_PREFIX = "file:///android_asset/"
+private fun WebView.loadReferencePage(page: ReferencePage) {
+    tag = page.assetUrl
+    if (page == ReferencePage.ABOUT) {
+        val assetPath = page.assetUrl.removePrefix(ASSET_URL_PREFIX)
+        try {
+            val html = context.assets.open(assetPath).bufferedReader().use { it.readText() }
+                .replace(VERSION_PLACEHOLDER, BuildConfig.VERSION_NAME.htmlEncode())
+            loadDataWithBaseURL(ASSET_WWW_BASE_URL, html, "text/html", "UTF-8", null)
+            return
+        } catch (ex: IOException) {
+            Timber.e(ex, "Failed to read reference asset: %s", assetPath)
+        }
     }
+    loadUrl(page.assetUrl)
 }
 
 private fun openExternalUri(context: Context, uri: Uri) {
@@ -149,3 +165,7 @@ private fun openExternalUri(context: Context, uri: Uri) {
         Timber.e(ex, "No activity found to handle URI: %s", uri)
     }
 }
+
+private const val ASSET_URL_PREFIX = "file:///android_asset/"
+private const val ASSET_WWW_BASE_URL = "file:///android_asset/www/"
+private const val VERSION_PLACEHOLDER = "{{VERSION_NAME}}"
