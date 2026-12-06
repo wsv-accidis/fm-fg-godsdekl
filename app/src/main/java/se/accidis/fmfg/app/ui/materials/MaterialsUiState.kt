@@ -9,7 +9,10 @@ sealed interface MaterialsUiState {
     /** Represents the loading state. */
     data object Loading : MaterialsUiState
     /** Represents the success state with loaded items. */
-    data class Success(val items: List<Material>) : MaterialsUiState
+    data class Success(
+        val items: List<Material>,
+        val showFbet: Boolean = false
+    ) : MaterialsUiState
     /** Represents the error state with the corresponding throwable. */
     data class Error(val throwable: Throwable) : MaterialsUiState
 }

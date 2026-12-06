@@ -6,13 +6,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import se.accidis.fmfg.app.model.MaterialSource
 import se.accidis.fmfg.app.services.MaterialsRepository
+import se.accidis.fmfg.app.services.Preferences
 import se.accidis.fmfg.app.utils.Resource
 
 /**
  * View model for the Materials screen.
  */
 class MaterialsViewModel(
-    repository: MaterialsRepository
+    repository: MaterialsRepository,
+    preferences: Preferences
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -24,8 +26,9 @@ class MaterialsViewModel(
     val uiState: StateFlow<MaterialsUiState> = combine(
         repository.materialsResource,
         _searchQuery,
-        _selectedSource
-    ) { resource, query, source ->
+        _selectedSource,
+        preferences.showFbetInDocumentFlow
+    ) { resource, query, source, showFbet ->
         when (resource) {
             is Resource.Loading -> MaterialsUiState.Loading
             is Resource.Error -> MaterialsUiState.Error(resource.throwable)
@@ -37,7 +40,10 @@ class MaterialsViewModel(
                 } else {
                     sourceItems.filter { it.matches(normalizedQuery) }
                 }
-                MaterialsUiState.Success(filtered)
+                MaterialsUiState.Success(
+                    items = filtered,
+                    showFbet = showFbet
+                )
             }
         }
     }

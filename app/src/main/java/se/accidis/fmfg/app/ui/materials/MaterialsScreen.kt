@@ -28,6 +28,7 @@ import se.accidis.fmfg.app.R
 import se.accidis.fmfg.app.model.Material
 import se.accidis.fmfg.app.model.MaterialSource
 import se.accidis.fmfg.app.services.MaterialsRepository
+import se.accidis.fmfg.app.services.Preferences
 
 @Composable
 fun MaterialsScreen(onMaterialClick: (Material) -> Unit) {
@@ -35,7 +36,10 @@ fun MaterialsScreen(onMaterialClick: (Material) -> Unit) {
     val viewModel: MaterialsViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                MaterialsViewModel(MaterialsRepository.getInstance(context))
+                MaterialsViewModel(
+                    repository = MaterialsRepository.getInstance(context),
+                    preferences = Preferences.getInstance(context)
+                )
             }
         }
     )
@@ -91,6 +95,7 @@ fun MaterialsScreen(onMaterialClick: (Material) -> Unit) {
                             ) { material ->
                                 MaterialItem(
                                     material = material,
+                                    showFbet = state.showFbet,
                                     onClick = { onMaterialClick(material) }
                                 )
                             }
@@ -141,20 +146,38 @@ fun MaterialsScreen(onMaterialClick: (Material) -> Unit) {
 }
 
 @Composable
-private fun MaterialItem(material: Material, onClick: () -> Unit) {
+private fun MaterialItem(
+    material: Material,
+    showFbet: Boolean,
+    onClick: () -> Unit
+) {
     Column {
         ListItem(
             onClick = onClick,
             supportingContent = {
-                Text(
-                    text = material.fullText,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 14.sp
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column {
+                    if (showFbet && material.fbet.isNotBlank()) {
+                        Text(
+                            text = material.fbet,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = material.fullText,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 14.sp
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         ) {
             Text(
