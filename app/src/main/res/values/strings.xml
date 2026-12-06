@@ -37,6 +37,7 @@
     <string name="document_delete_heading">Vill du ta bort den här godsdeklarationen? Detta går inte att ångra.</string>
     <string name="document_row_delete_heading">Vill du ta bort den här raden?</string>
     <string name="document_edit">Redigera</string>
+	<string name="document_edit_custom_row">Redigera fritextrad</string>
 	<string name="document_edit_opt_fields">Ytterligare info</string>
     <string name="document_edit_unsaved_heading">Du har gjort ändringar i den nuvarande godsdeklarationen som inte är sparade. Om du börjar redigera den här godsdeklarationen så förlorar du de osparade ändringarna. Vill du fortsätta?</string>
     <string name="document_edit_unsaved_no">Nej, avbryt</string>

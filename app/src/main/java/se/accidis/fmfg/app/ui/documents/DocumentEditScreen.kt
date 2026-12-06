@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
@@ -117,6 +118,8 @@ fun DocumentEditScreen(
             var isNameBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
             var isOptionalFieldsBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
             var isOpenBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
+            var isCustomRowBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
+            var editingCustomRowIndex by rememberSaveable { mutableStateOf<Int?>(null) }
             var activeAddressField by rememberSaveable { mutableStateOf<DocumentAddressField?>(null) }
 
             Scaffold(
@@ -150,6 +153,20 @@ fun DocumentEditScreen(
                                     onClick = {
                                         showMenu = false
                                         viewModel.exportToPdf(appContext)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.document_add_custom_row)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.NoteAdd,
+                                            contentDescription = null
+                                        )
+                                    },
+                                    onClick = {
+                                        showMenu = false
+                                        editingCustomRowIndex = null
+                                        isCustomRowBottomSheetVisible = true
                                     }
                                 )
                                 DropdownMenuItem(
@@ -238,7 +255,14 @@ fun DocumentEditScreen(
                                 row = row,
                                 showFbet = state.showFbet,
                                 showDivider = index < state.rows.lastIndex,
-                                onClick = { onRowClick(index, row) }
+                                onClick = {
+                                    if (row.isFreeText) {
+                                        editingCustomRowIndex = index
+                                        isCustomRowBottomSheetVisible = true
+                                    } else {
+                                        onRowClick(index, row)
+                                    }
+                                }
                             )
                         }
                         item(key = "totals") {
@@ -312,6 +336,34 @@ fun DocumentEditScreen(
                         viewModel.deleteDocument(id)
                     },
                     onDismiss = { isOpenBottomSheetVisible = false }
+                )
+            }
+
+            if (isCustomRowBottomSheetVisible) {
+                val editingIndex = editingCustomRowIndex
+                val editingRow = editingIndex?.let { state.rows.getOrNull(it) }
+                DocumentCustomRowBottomSheet(
+                    isEditing = editingRow != null,
+                    initialText = editingRow?.material?.namn.orEmpty(),
+                    initialKlassKods = editingRow?.material?.klassKod.orEmpty(),
+                    onDelete = if (editingIndex != null && editingRow != null) {
+                        {
+                            viewModel.removeRow(editingIndex)
+                            isCustomRowBottomSheetVisible = false
+                            editingCustomRowIndex = null
+                        }
+                    } else {
+                        null
+                    },
+                    onDismiss = { text, klassKods ->
+                        viewModel.saveCustomRow(
+                            rowIndex = editingIndex,
+                            text = text,
+                            klassKod = klassKods
+                        )
+                        isCustomRowBottomSheetVisible = false
+                        editingCustomRowIndex = null
+                    }
                 )
             }
 

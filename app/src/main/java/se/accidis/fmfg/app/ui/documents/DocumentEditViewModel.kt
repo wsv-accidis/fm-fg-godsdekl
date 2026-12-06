@@ -16,12 +16,15 @@ import kotlinx.coroutines.launch
 import se.accidis.fmfg.app.R
 import se.accidis.fmfg.app.export.PdfGenerator
 import se.accidis.fmfg.app.model.DocumentLink
+import se.accidis.fmfg.app.model.DocumentRow
 import se.accidis.fmfg.app.model.Material
+import se.accidis.fmfg.app.model.MaterialSource
 import se.accidis.fmfg.app.services.DocumentsRepository
 import se.accidis.fmfg.app.services.Preferences
 import se.accidis.fmfg.app.utils.ColoadingHelper
 import se.accidis.fmfg.app.utils.Resource
 import timber.log.Timber
+import java.math.BigDecimal
 import java.util.UUID
 
 /**
@@ -148,6 +151,52 @@ class DocumentEditViewModel(
             this.vehicleReg = vehicleReg.trim()
             this.vehicleType = vehicleType.trim()
             this.isProtectedTransport = isProtectedTransport
+        }
+    }
+
+    fun saveCustomRow(rowIndex: Int?, text: String, klassKod: List<String>) {
+        val trimmedText = text.trim()
+        val sortedLabels = klassKod.distinct().sorted()
+        if (trimmedText.isEmpty() && sortedLabels.isEmpty()) {
+            return
+        }
+
+        val row = DocumentRow(
+            material = Material(
+                fbet = "",
+                fben = "",
+                UNnr = "",
+                namn = trimmedText,
+                klassKod = sortedLabels,
+                NEMmg = 0,
+                tpKat = 0,
+                frpGrp = "",
+                tunnelKod = "",
+                miljo = false,
+                source = MaterialSource.NONE
+            ),
+            amount = BigDecimal.ZERO,
+            numberOfPackages = 0,
+            typeOfPackages = "",
+            isVolume = false,
+            weightVolume = BigDecimal.ZERO,
+            isFreeText = true
+        )
+
+        repository.mutateCurrentDocument {
+            if (rowIndex != null && rowIndex in rows.indices) {
+                rows[rowIndex] = row
+            } else {
+                rows.add(row)
+            }
+        }
+    }
+
+    fun removeRow(rowIndex: Int) {
+        repository.mutateCurrentDocument {
+            if (rowIndex in rows.indices) {
+                rows.removeAt(rowIndex)
+            }
         }
     }
 

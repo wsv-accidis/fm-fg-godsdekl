@@ -60,6 +60,7 @@ import se.accidis.fmfg.app.services.DocumentsRepository
 import se.accidis.fmfg.app.ui.components.ExpandableCard
 import se.accidis.fmfg.app.ui.components.FieldLabel
 import se.accidis.fmfg.app.ui.components.InputRow
+import se.accidis.fmfg.app.ui.components.KlassKodBottomSheet
 import se.accidis.fmfg.app.ui.components.ReadOnlyDropdown
 
 /**
@@ -176,7 +177,7 @@ fun MaterialLoadScreen(
     }
 
     if (isKlassKodListVisible) {
-        MaterialEditKlassKodBottomSheet(
+        KlassKodBottomSheet(
             selectedKlassKods = uiState.klassKodList,
             onToggleKlassKod = viewModel::onToggleKlassKod,
             onDismiss = { isKlassKodListVisible = false }

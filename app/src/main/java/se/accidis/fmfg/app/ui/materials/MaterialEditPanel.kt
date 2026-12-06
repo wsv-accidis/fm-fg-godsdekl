@@ -2,20 +2,12 @@ package se.accidis.fmfg.app.ui.materials
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -33,10 +25,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import se.accidis.fmfg.app.R
-import se.accidis.fmfg.app.services.LabelsRepository
 import se.accidis.fmfg.app.ui.components.ExpandableCard
 import se.accidis.fmfg.app.ui.components.FieldLabel
 import se.accidis.fmfg.app.ui.components.InputRow
+import se.accidis.fmfg.app.ui.components.KlassKodChips
 import se.accidis.fmfg.app.ui.components.ReadOnlyDropdown
 
 @Composable
@@ -199,64 +191,6 @@ private fun MaterialEditFields(
                 }
                 Switch(checked = uiState.miljo, onCheckedChange = viewModel::onMiljoChanged)
             }
-        }
-    }
-}
-
-@Composable
-private fun KlassKodChips(
-    klassKodList: List<String>,
-    onRemoveKlassKod: (String) -> Unit,
-    onAddClick: () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.material_klasskod),
-            style = MaterialTheme.typography.labelMedium
-        )
-        val sortedKlassKods = remember(klassKodList) { klassKodList.sorted() }
-
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            sortedKlassKods.forEach { kod ->
-                val label = LabelsRepository.getLabelByKlassKod(kod)
-                InputChip(
-                    selected = true,
-                    onClick = { onRemoveKlassKod(kod) },
-                    label = { Text(kod) },
-                    modifier = Modifier.height(48.dp),
-                    leadingIcon = {
-                        label?.let {
-                            Icon(
-                                painter = painterResource(it.smallDrawable),
-                                contentDescription = null,
-                                modifier = Modifier.size(32.dp),
-                                tint = Color.Unspecified
-                            )
-                        }
-                    },
-                    trailingIcon = {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                )
-            }
-            AssistChip(
-                onClick = onAddClick,
-                label = { Text(stringResource(R.string.material_klasskod_add)) },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = null
-                    )
-                }
-            )
         }
     }
 }

@@ -3,6 +3,7 @@ package se.accidis.fmfg.app.model
 import android.content.Context
 import org.json.JSONObject
 import se.accidis.fmfg.app.R
+import se.accidis.fmfg.app.utils.JSONUtils
 import se.accidis.fmfg.app.utils.ValueHelper
 import java.math.BigDecimal
 
@@ -15,12 +16,14 @@ data class DocumentRow(
     val numberOfPackages: Int,
     val typeOfPackages: String,
     val isVolume: Boolean,
-    val weightVolume: BigDecimal
+    val weightVolume: BigDecimal,
+    val isFreeText: Boolean = false
 ) {
     val NEMkg: BigDecimal = material.NEMkg.multiply(amount)
 
     val calculatedValue: BigDecimal = run {
-        val multiplier = BigDecimal.valueOf(ValueHelper.getMultiplierByTpKat(material.tpKat).toLong())
+        val multiplier =
+            BigDecimal.valueOf(ValueHelper.getMultiplierByTpKat(material.tpKat).toLong())
         val baseValue = if (material.NEMmg != 0) NEMkg else weightVolume
         baseValue.multiply(multiplier)
     }
@@ -46,11 +49,9 @@ data class DocumentRow(
         return context.getString(resId, ValueHelper.formatValue(weightVolume))
     }
 
-    // TODO: Intentionally always true until PDF generation is updated to handle this properly.
-    val isFreeText: Boolean = true
-
     fun toJson(): JSONObject = material.toJson().apply {
         put(Keys.AMOUNT, amount.toString())
+        JSONUtils.putBooleanIfTrue(this, Keys.IS_FREE_TEXT, isFreeText)
         put(Keys.IS_VOLUME, isVolume)
         put(Keys.NUMBER_OF_PKGS, numberOfPackages)
         put(Keys.TYPE_OF_PKGS, typeOfPackages)
@@ -59,6 +60,7 @@ data class DocumentRow(
 
     object Keys {
         const val AMOUNT: String = "Amount"
+        const val IS_FREE_TEXT: String = "IsFreeText"
         const val IS_VOLUME: String = "IsVolume"
         const val NUMBER_OF_PKGS: String = "NumberOfPkgs"
         const val TYPE_OF_PKGS: String = "TypeOfPkgs"
@@ -73,7 +75,8 @@ data class DocumentRow(
             isVolume = json.getBoolean(Keys.IS_VOLUME),
             numberOfPackages = json.getInt(Keys.NUMBER_OF_PKGS),
             typeOfPackages = json.optString(Keys.TYPE_OF_PKGS, ""),
-            weightVolume = BigDecimal(json.getString(Keys.WEIGHT_VOLUME))
+            weightVolume = BigDecimal(json.getString(Keys.WEIGHT_VOLUME)),
+            isFreeText = json.optBoolean(Keys.IS_FREE_TEXT, false)
         )
     }
 }
