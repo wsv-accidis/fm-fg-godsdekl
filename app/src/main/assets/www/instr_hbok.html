@@ -8,7 +8,215 @@
 		<link rel="stylesheet" href="style.css">
 	</head>
 	<body>
-		<h1>Handbok</h1>
-		<p>Innehåll kommer snart.</p>
+		<p>
+			Denna handbok ger steg-för-steg-instruktioner för de vanligaste arbetsflödena i FM FG Godsdeklaration. Har du frågor eller synpunkter är du välkommen att <a href="mailto:wilhelm.svenselius@accidis.se">kontakta utvecklaren via e-post</a>.
+		</p>
+
+		<h2>Grunder</h2>
+
+		<p>
+			Appen är indelad i fyra huvudvyer som du växlar mellan via navigeringsfältet längst ned på skärmen (eller längs vänsterkanten på större skärmar):
+		</p>
+
+		<ul>
+			<li><strong>Materiel</strong> – sök, bläddra och lasta materiel till den aktuella godsdeklarationen.</li>
+			<li><strong>Godsdeklaration</strong> – granska och redigera den aktuella godsdeklarationen, hantera sparade deklarationer samt exportera PDF.</li>
+			<li><strong>Instruktioner</strong> – referensmaterial som skriftliga instruktioner, samlastningsregler, denna handbok och information om appen.</li>
+			<li><strong>Inställningar</strong> – inställningar för appen.</li>
+		</ul>
+
+		<p>
+			Alla ändringar i den aktuella godsdeklarationen <strong>sparas automatiskt</strong> så snart deklarationen har innehåll. Det finns ingen särskild spara-knapp och du kan fritt växla mellan vyer eller stänga appen utan att förlora arbete.
+		</p>
+
+		<p>
+			Ytterligare kommandon för godsdeklarationen (exportera PDF, fritextrader, fordonsuppgifter, byt rubrik samt ny/kopiera/öppna) når du via menyn med tre prickar (<strong>⋮</strong>) i det övre högra hörnet på sidan <strong>Godsdeklaration</strong>.
+		</p>
+
+		<h2>Lasta materiel</h2>
+
+		<p>
+			Följ dessa steg för att lägga till materiel på den aktuella godsdeklarationen:
+		</p>
+
+		<ol>
+			<li>Gå till fliken <strong>Materiel</strong>.</li>
+			<li>
+				Välj källa vid behov genom att trycka på ikonen längst till höger i sökfältet för att växla mellan <strong>AmKat</strong> (Försvarsmaktens katalog) och <strong>ADR-S</strong> (allmänna ämnen).
+			</li>
+			<li>
+				Bläddra eller filtrera i fältet <strong>Skriv här för att filtrera</strong>. Sökningen matchar på förrådsbenämning, M-nummer, transportbenämning och UN-nummer. Tryck på krysset (✕) för att rensa sökningen.
+			</li>
+			<li>
+				Tryck på materielen du vill lasta. Appen öppnar då sidan <strong>Lasta materiel</strong>.
+			</li>
+			<li>
+				Ange <strong>Antal kollin</strong>, <strong>Typ av kollin</strong> (förslag visas medan du skriver) samt <strong>Vikt/volym</strong> och <strong>Enhet</strong> (kg eller liter).
+			</li>
+			<li>
+				För materiel med angiven NEM öppnas panelen <strong>Beräkning av NEM</strong> automatiskt. Ange <strong>Mängd (styck)</strong>, exempelvis antal patroner, så beräknas <strong>Total NEM</strong> automatiskt.
+			</li>
+			<li>
+				Kontrollera den löpande beräkningen av multiplikationsfaktor, underlag, radens värde och godsdeklarationens totala värde i poäng.
+			</li>
+			<li>
+				Tryck på <strong>Lägg till i godsdeklaration</strong> längst ned.
+			</li>
+		</ol>
+
+		<p class="notes">
+			Tips: Benämningen står som regel på förpackningen. För ammunition är det ofta enklast att söka på kalibern. När både <strong>Vikt/volym</strong> och <strong>Mängd (styck)</strong> fylls i avser Vikt/volym bruttovikten inklusive förpackning, medan den beräknade totala NEM-vikten ligger till grund för värdeberäkningen.
+		</p>
+
+		<h3>Anpassa materieluppgifter</h3>
+
+		<p>
+			Om något behöver kompletteras eller justeras för den aktuella lastningen (till exempel om en artikel saknar NEM per styck, eller om du vill ändra transportbenämning, förpackningsgrupp eller märkning) kan du fälla ut panelen <strong>Redigera materiel</strong> på sidan <strong>Lasta materiel</strong>. Där kan du ändra:
+		</p>
+
+		<ul>
+			<li><strong>M-nummer</strong> och <strong>Förrådsbenämning</strong></li>
+			<li><strong>UN-nummer</strong> och <strong>Transportbenämning</strong></li>
+			<li><strong>Klassificeringskod</strong> (lägg till eller ta bort etiketter via <strong>Lägg till</strong> / <strong>Välj etiketter</strong>)</li>
+			<li><strong>Netto explosivmängd per styck</strong> och enhet (g, kg eller ingen)</li>
+			<li><strong>Transportkategori</strong>, <strong>Förpackningsgrupp</strong>, <strong>Tunnelrestriktionskod</strong> och <strong>Miljöfarligt</strong>-märkning</li>
+		</ul>
+
+		<p class="notes">
+			Ändringar under <strong>Redigera materiel</strong> gäller enbart den rad du lägger till eller redigerar i godsdeklarationen och påverkar inte appens inbyggda katalog. Du kan alltså använda detta för att &quot;skapa&quot; helt egna ämnen om du vill.
+		</p>
+
+		<h3>Ändra eller ta bort en lastad rad</h3>
+
+		<p>
+			Gå till fliken <strong>Godsdeklaration</strong> och tryck på raden du vill ändra. Justera uppgifterna och tryck på <strong>Ändra i godsdeklaration</strong>. För att ta bort raden helt trycker du på papperskorgen i det övre högra hörnet.
+		</p>
+
+		<h2>Skapa och redigera en godsdeklaration</h2>
+
+		<p>
+			Börja med att lasta all materiel som ska ingå i transporten. Gå sedan till fliken <strong>Godsdeklaration</strong> för att granska uppgifterna och fylla i övrig information.
+		</p>
+
+		<h3>Avsändare, mottagare och upprättad av</h3>
+
+		<p>
+			Överst på sidan visas fälten <strong>Avsändare</strong> och <strong>Mottagare</strong> (samt <strong>Upprättad av</strong> om detta är aktiverat i inställningarna). Tryck på något av fälten för att öppna adresspanelen och fylla i uppgifterna.
+		</p>
+
+		<h3>Byt rubrik</h3>
+
+		<p>
+			För att lättare hitta godsdeklarationen senare kan du ge den en egen rubrik. Öppna menyn med tre prickar (<strong>⋮</strong>), tryck på <strong>Byt rubrik</strong> och ange önskad rubrik.
+		</p>
+
+		<p class="notes">
+			Rubriken visas i sidhuvudet, i listan över sparade godsdeklarationer samt föreslås som filnamn och ämnesrad vid PDF-export.
+		</p>
+
+		<h3>Lägg till fritextrad</h3>
+
+		<p>
+			För uppgifter som inte motsvarar en vanlig katalograd – till exempel tömda, ej rengjorda förpackningar (<em>TÖMD FÖRPACKNING</em>, <em>TÖMD IBC-BEHÅLLARE</em> m.fl.) – kan du lägga till en fritextrad. Öppna menyn med tre prickar (<strong>⋮</strong>), tryck på <strong>Lägg till fritextrad</strong>, skriv önskad text i fältet och välj ev. varningsetiketter.
+		</p>
+
+		<h3>Ytterligare info</h3>
+
+		<p>
+			Öppna menyn med tre prickar (<strong>⋮</strong>) och välj <strong>Ytterligare info</strong> för att ange <strong>Fordonets reg.nr</strong>, <strong>Fordonstyp</strong> (med förslag på vanliga fordonstyper) samt markera <strong>Skyddad transport</strong>. Dessa uppgifter visas på exporterade PDF-filer.
+		</p>
+
+		<h3>Summering och samlastningsvarning</h3>
+
+		<p>
+			Under de lastade raderna visar appen automatiskt <strong>Total NEM</strong> (om klass 1-materiel med NEM ingår), vikt/volym och poäng per <strong>Transportkategori</strong> samt <strong>Totalt värde</strong> i poäng.
+		</p>
+
+		<p>
+			Om godsdeklarationen kombinerar explosiva ämnen eller föremål (klass 1) med farligt gods från övriga klasser visas automatiskt en samlastningsvarning längst ned på sidan. Tänk på att samlastningsbestämmelserna gäller per fordon – lastar du på ett separat fordon eller släp ska en separat godsdeklaration upprättas för det fordonet.
+		</p>
+
+		<h2>Exportera en godsdeklaration som PDF</h2>
+
+		<p>
+			Du kan exportera den aktuella godsdeklarationen som en utskriftsklar PDF. Denna innehåller avsändare, mottagare, eventuella uppgifter om författare och fordon/skyddad transport, samtliga rader och summeringar, aktuella <strong>varningsetiketter</strong> samt fält för <strong>Ort och datum</strong> och plats för namnteckningar (avsändarens och förarens).
+		</p>
+
+		<p>
+			Öppna menyn med tre prickar (<strong>⋮</strong>) och tryck på <strong>Exportera PDF</strong>. I delningsfliken väljer du den app du vill skicka filen till. På Android 14 och senare finns även kommandot <strong>Spara som fil</strong> direkt i delningsdialogen för att spara PDF-filen till valfri mapp på enheten.
+		</p>
+
+		<h2>Hantera sparade godsdeklarationer</h2>
+
+		<p>
+			Varje godsdeklaration som innehåller uppgifter sparas automatiskt i appen med rubrik och tidpunkt för senaste ändring. Du kan ha flera godsdeklarationer sparade samtidigt, exempelvis en för dragfordon och en för släp, eller återanvända tidigare deklarationer som mallar.
+		</p>
+
+		<h3>Öppna en sparad godsdeklaration</h3>
+
+		<p>
+			Öppna menyn med tre prickar (<strong>⋮</strong>) och tryck på <strong>Öppna</strong>. Tryck på den godsdeklaration du vill öppna i listan. Denna öppnas direkt för visning och redigering. Den godsdeklaration du hade öppen tidigare sparas automatiskt.
+		</p>
+
+		<h3>Påbörja en ny godsdeklaration</h3>
+
+		<p>
+			För att börja från blankt papper öppnar du menyn med tre prickar (<strong>⋮</strong>) och trycker på <strong>Ny</strong>. Den föregående godsdeklarationen ligger kvar i listan över sparade godsdeklarationer.
+		</p>
+
+		<h3>Använd en godsdeklaration som mall</h3>
+
+		<p>
+			Vid återkommande transporter med liknande last eller samma adresser kan du utgå från en befintlig deklaration. Öppna menyn med tre prickar (<strong>⋮</strong>) och tryck på <strong>Kopiera till ny</strong>. Appen skapar en kopia (med tillägget <em>(kopia)</em> i rubriken) och öppnar den direkt.
+		</p>
+
+		<h3>Ta bort en sparad godsdeklaration</h3>
+
+		<p>
+			När en transport är genomförd kan det vara klokt att radera godsdeklarationen om du inte behöver den senare. Om enheten skulle hamna i orätta händer kan gamla godsdeklarationer – även från övningar – avslöja var materiel förvaras eller återkommande transportmönster.
+		</p>
+
+		<p>
+			Öppna menyn med tre prickar (<strong>⋮</strong>) och tryck på <strong>Öppna</strong>. Tryck på papperskorgen till höger om den godsdeklaration du vill ta bort, och bekräfta.
+		</p>
+
+		<p class="notes">
+			Detta går inte att ångra. Borttagna godsdeklarationer kan inte återskapas i appen.
+		</p>
+
+		<h2>Instruktioner och referensmaterial</h2>
+
+		<p>
+			Under fliken <strong>Instruktioner</strong> finns inbyggt referensmaterial som alltid är tillgängligt utan internetuppkoppling:
+		</p>
+
+		<ul>
+			<li><strong>Skriftliga instruktioner (ADR-S)</strong> – åtgärder vid olycka eller tillbud samt utrustningslista.</li>
+			<li><strong>Samlastning klass 1</strong> – samlastningsregler och tabell för explosiva varor ur R Tp FG.</li>
+			<li><strong>Handbok</strong> – denna användarhandledning.</li>
+			<li><strong>Om appen</strong> – versionsnummer, källor och licensinformation.</li>
+		</ul>
+
+		<h2>Inställningar</h2>
+
+		<p>
+			Under fliken <strong>Inställningar</strong> kan du anpassa följande alternativ:
+		</p>
+
+		<ul>
+			<li>
+				<strong>Visa M-nummer</strong> – visar M-nummer tillsammans med förrådsbenämningen i materiellistan, i godsdeklarationen samt vid PDF-export.
+			</li>
+			<li>
+				<strong>Visa författare</strong> – visar fältet <strong>Upprättad av</strong> under avsändare och mottagare på sidan <strong>Godsdeklaration</strong>. Fältet är avstängt som standard eftersom det inte krävs enligt R Tp FG.
+			</li>
+			<li>
+				<strong>Standardförfattare</strong> – anger dina egna uppgifter så fylls de i automatiskt på varje ny godsdeklaration (redan sparade deklarationer påverkas inte).
+			</li>
+		</ul>
+
+		<p class="notes">
+			Om en författare har fyllts i på en godsdeklaration skrivs uppgiften fortfarande ut vid PDF-export även om <strong>Visa författare</strong> är inaktiverat i inställningarna.
+		</p>
 	</body>
 </html>
