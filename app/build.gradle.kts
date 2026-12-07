@@ -37,6 +37,10 @@ android {
 				)
 			)
 		}
+		create("releaseTest") {
+			initWith(getByName("release"))
+			signingConfig = signingConfigs.getByName("debug")
+		}
 	}
 }
 
