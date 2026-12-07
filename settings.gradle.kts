@@ -19,4 +19,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "FM FG Godsdeklaration"
-include(":app")
+include(":app", ":legacy-v1")
